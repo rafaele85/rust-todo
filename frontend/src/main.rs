@@ -1,5 +1,10 @@
+mod styles;
+
 use yew::prelude::*;
 use shared::Todo;
+
+use styles::{container_style, title_style, input_container_style,
+             input_style, button_style, list_style, item_style};
 
 #[function_component(App)]
 fn app() -> Html {
@@ -21,22 +26,23 @@ fn app() -> Html {
     };
 
     html! {
-        <div>
-            <h1>{ "Rust Todo App" }</h1>
-            <div>
+        <div class={container_style()}>
+            <h1 class={title_style()}>{ "Rust Todo App" }</h1>
+            <div class={input_container_style()}>
                 <input
+                    class={input_style()}
                     type="text"
                     value={(*input_value).clone()}
                     oninput={on_input}
                     placeholder="New todo..."
                 />
-                <button>{ "Add" }</button>
+                <button class={button_style()}>{ "Add" }</button>
             </div>
-            <ul>
+            <ul class={list_style()}>
                 {
                     todos.iter().map(|todo| {
                         html! {
-                            <li>{ &todo.title }</li>
+                            <li class={item_style()}>{ &todo.title }</li>
                         }
                     }).collect::<Html>()
                 }
