@@ -21,7 +21,7 @@ fn app() -> Html {
                 match api::fetch_todos().await {
                     Ok(fetched_todos) => todos.set(fetched_todos),
                     Err(e) => {
-                        web_sys::console::error_1(&format!("Failed to fetch todos: {:?}", e).into());
+                        web_sys::console::error_1(&format!("Failed to fetch todos: {e:?}").into());
                     }
                 }
             });
@@ -57,7 +57,7 @@ fn app() -> Html {
                             input_value.set(String::new());
                         }
                         Err(e) => {
-                            web_sys::console::error_1(&format!("Failed to create todo: {:?}", e).into());
+                            web_sys::console::error_1(&format!("Failed to create todo: {e:?}").into());
                         }
                     }
                 });

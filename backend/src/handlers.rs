@@ -13,7 +13,7 @@ pub async fn create_todo(
     State(store): State<TodoStore>,
     Json(payload): Json<CreateTodo>,
 ) -> Json<Todo> {
-    println!("Received create request: {:?}", payload);
+    println!("Received create request: {payload:?}");
 
     let mut todos = store.lock().unwrap();
     let id = todos.len() as u32 + 1;
@@ -35,7 +35,7 @@ pub async fn update_todo(
     Path(id): Path<u32>,
     Json(payload): Json<UpdateTodo>,
 ) -> Json<Todo> {
-    println!("Update todo {} with {:?}", id, payload);
+    println!("Update todo {id} with {payload:?}");
 
     let mut todos = store.lock().unwrap();
 
