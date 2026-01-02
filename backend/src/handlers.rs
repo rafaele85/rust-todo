@@ -37,6 +37,19 @@ pub async fn update_todo(
 ) -> Json<Todo> {
     println!("Update todo {} with {:?}", id, payload);
 
-    // We'll implement this next
-    todo!()
+    let mut todos = store.lock().unwrap();
+
+    let todo = todos.iter_mut()
+        .find(|t| t.id == id)
+        .unwrap();
+
+    if let Some(title) = payload.title {
+        todo.title = title;
+    }
+
+    if let Some(completed) = payload.completed {
+        todo.completed = completed;
+    }
+
+    Json(todo.clone())
 }
