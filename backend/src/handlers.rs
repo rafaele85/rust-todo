@@ -1,7 +1,9 @@
 use axum::{Json, extract::{State, Path}};
 use sqlx::SqlitePool;
 use shared::{Todo, CreateTodo, UpdateTodo};
+use macros::validated_query;
 
+#[validated_query]
 pub async fn get_todos(State(pool): State<SqlitePool>) -> Json<Vec<Todo>> {
     let todos = sqlx::query_as::<_, Todo>(
         "SELECT id, title, completed FROM todos"
