@@ -1,5 +1,5 @@
 use yew::prelude::*;
-use shared::Todo;
+use shared::{Todo, UpdateTodo};
 
 mod api;
 mod styles;
@@ -65,6 +65,38 @@ fn app() -> Html {
         })
     };
 
+    let on_toggle = {
+        let todos = todos.clone();
+        Callback::from(move |todo_id: u32| {
+            let todos = todos.clone();
+
+            wasm_bindgen_futures::spawn_local(async move {
+                let current_todos = (*todos).clone();
+                let todo = current_todos.iter().find(|t| t.id == todo_id);
+
+                if let Some(todo) = todo {
+                    let updated = UpdateTodo {
+                        title: None,
+                        completed: Some(!todo.completed),
+                    };
+
+                    match api::update_todo(todo_id, updated).await {
+                        Ok(updated_todo) => {
+                            let mut new_todos = current_todos;
+                            if let Some(pos) = new_todos.iter().position(|t| t.id == todo_id) {
+                                new_todos[pos] = updated_todo;
+                            }
+                            todos.set(new_todos);
+                        }
+                        Err(e) => {
+                            web_sys::console::error_1(&format!("Failed to update todo: {e:?}").into());
+                        }
+                    }
+                }
+            });
+        })
+    };
+
     html! {
         <div class={container_style()}>
             <h1 class={title_style()}>{ "Rust Todo App" }</h1>
@@ -78,7 +110,7 @@ fn app() -> Html {
                 />
                 <Button onclick={on_add}>{ "Add" }</Button>
             </div>
-            <TodoList todos={(*todos).clone()} />
+            <TodoList todos={(*todos).clone()} on_toggle={on_toggle} />
         </div>
     }
 }
