@@ -1,8 +1,7 @@
-mod styles;
-
 use yew::prelude::*;
 use shared::Todo;
 
+mod styles;
 use styles::{container_style, title_style, input_container_style,
              input_style, button_style, list_style, item_style};
 
@@ -25,6 +24,25 @@ fn app() -> Html {
         })
     };
 
+    let on_add = {
+        let todos = todos.clone();
+        let input_value = input_value.clone();
+        Callback::from(move |_| {
+            let title = (*input_value).trim().to_string();
+            if !title.is_empty() {
+                let mut new_todos = (*todos).clone();
+                let new_id = new_todos.len() as u32 + 1;
+                new_todos.push(Todo {
+                    id: new_id,
+                    title,
+                    completed: false,
+                });
+                todos.set(new_todos);
+                input_value.set(String::new());
+            }
+        })
+    };
+
     html! {
         <div class={container_style()}>
             <h1 class={title_style()}>{ "Rust Todo App" }</h1>
@@ -36,7 +54,7 @@ fn app() -> Html {
                     oninput={on_input}
                     placeholder="New todo..."
                 />
-                <button class={button_style()}>{ "Add" }</button>
+                <button class={button_style()} onclick={on_add}>{ "Add" }</button>
             </div>
             <ul class={list_style()}>
                 {
