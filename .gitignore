@@ -2,3 +2,5 @@
 .idea
 dist
 todos.db
+todos.db-shm
+todos.db-wal

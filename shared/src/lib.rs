@@ -1,6 +1,10 @@
 use serde::{Deserialize, Serialize};
 
+#[cfg(feature = "sqlx")]
+use sqlx::FromRow;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[cfg_attr(feature = "sqlx", derive(FromRow))]
 pub struct Todo {
     pub id: u32,
     pub title: String,

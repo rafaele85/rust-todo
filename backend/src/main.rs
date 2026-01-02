@@ -1,13 +1,21 @@
 use axum::{Router, routing::{get, post, put}};
 use tokio::net::TcpListener;
 use tower_http::cors::{CorsLayer, Any};
+use sqlx::sqlite::SqlitePool;
 
 mod handlers;
-use handlers::{TodoStore, get_todos, create_todo, update_todo};
+use handlers::{get_todos, create_todo, update_todo};
 
 #[tokio::main]
 async fn main() {
-    let store: TodoStore = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    dotenvy::dotenv().ok();
+
+    let database_url = std::env::var("DATABASE_URL")
+        .expect("DATABASE_URL must be set");
+
+    let pool = SqlitePool::connect(&database_url)
+        .await
+        .expect("Failed to connect to database");
 
     let cors = CorsLayer::new()
         .allow_origin(Any)
@@ -20,7 +28,7 @@ async fn main() {
         .route("/todos", post(create_todo))
         .route("/todos/:id", put(update_todo))
         .layer(cors)
-        .with_state(store);
+        .with_state(pool);
 
     let listener = TcpListener::bind("127.0.0.1:3000").await.unwrap();
 
