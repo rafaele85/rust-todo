@@ -193,6 +193,7 @@ dependencies = [
  "serde_json",
  "shared",
  "stylist",
+ "wasm-bindgen-futures",
  "web-sys",
  "yew",
 ]

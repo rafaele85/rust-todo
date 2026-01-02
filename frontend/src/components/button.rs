@@ -11,7 +11,7 @@ pub struct ButtonProps {
 pub fn button(props: &ButtonProps) -> Html {
     html! {
         <button class={button_style()} onclick={props.onclick.clone()}>
-            { items.iter().map(|i| html! { <li>{ i }</li> }).collect::<Html>() }
+            { props.children.iter().map(|i| html! { <li>{ i }</li> }).collect::<Html>() }
         </button>
     }
 }

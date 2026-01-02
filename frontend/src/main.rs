@@ -1,17 +1,17 @@
 use yew::prelude::*;
+use gloo_net::http::Request;
 use shared::Todo;
 
 mod styles;
 use styles::{container_style, title_style, input_container_style,
-             input_style, button_style, list_style, item_style};
+             input_style, list_style, item_style};
+
+mod components;
+use components::Button;
 
 #[function_component(App)]
 fn app() -> Html {
-    let todos = use_state(|| vec![
-        Todo { id: 1, title: "Learn Rust".to_string(), completed: false },
-        Todo { id: 2, title: "Build Todo App".to_string(), completed: true },
-    ]);
-
+    let todos = use_state(|| Vec::<Todo>::new());
     let input_value = use_state(|| String::new());
 
     let on_input = {
@@ -54,7 +54,7 @@ fn app() -> Html {
                     oninput={on_input}
                     placeholder="New todo..."
                 />
-                <button class={button_style()} onclick={on_add}>{ "Add" }</button>
+                <Button onclick={on_add}>{ "Add" }</Button>
             </div>
             <ul class={list_style()}>
                 {
