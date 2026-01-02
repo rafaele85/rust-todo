@@ -8,9 +8,30 @@ fn app() -> Html {
         Todo { id: 2, title: "Build Todo App".to_string(), completed: true },
     ]);
 
+    let input_value = use_state(|| String::new());
+
+    let on_input = {
+        let input_value = input_value.clone();
+        Callback::from(move |e: InputEvent| {
+            let target = e.target_dyn_into::<web_sys::HtmlInputElement>();
+            if let Some(input) = target {
+                input_value.set(input.value());
+            }
+        })
+    };
+
     html! {
         <div>
             <h1>{ "Rust Todo App" }</h1>
+            <div>
+                <input
+                    type="text"
+                    value={(*input_value).clone()}
+                    oninput={on_input}
+                    placeholder="New todo..."
+                />
+                <button>{ "Add" }</button>
+            </div>
             <ul>
                 {
                     todos.iter().map(|todo| {
