@@ -78,6 +78,23 @@ pub fn item_style() -> Classes {
             margin: 8px 0;
             background: #f8f9fa;
             border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+
+            &:hover {
+                background: #e9ecef;
+            }
+        "#
+    ).unwrap())
+}
+
+pub fn item_completed_style() -> Classes {
+    Classes::from(style!(
+        r#"
+            rs-class-name: item_completed_style;
+            text-decoration: line-through;
+            color: #6c757d;
+            opacity: 0.7;
         "#
     ).unwrap())
 }

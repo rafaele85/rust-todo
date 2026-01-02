@@ -1,6 +1,6 @@
 use yew::prelude::*;
 use shared::Todo;
-use crate::styles::{list_style, item_style};
+use crate::styles::{list_style, item_style, item_completed_style};
 
 #[derive(Properties)]
 pub struct TodoListProps {
@@ -27,8 +27,13 @@ pub fn todo_list(props: &TodoListProps) -> Html {
                         on_toggle.emit(todo_id);
                     });
 
+                    let mut classes = item_style();
+                    if todo.completed {
+                        classes.extend(item_completed_style());
+                    }
+
                     html! {
-                        <li class={item_style()} {onclick}>
+                        <li class={classes} {onclick}>
                             { &todo.title }
                         </li>
                     }
