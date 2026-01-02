@@ -12,7 +12,7 @@ pub struct CreateTodo {
     pub title: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct UpdateTodo {
     pub title: Option<String>,
     pub completed: Option<bool>,
