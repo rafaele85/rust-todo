@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 use axum::{Router, routing::{get, post}, Json, extract::State};
 use tokio::net::TcpListener;
+use tower_http::cors::{CorsLayer, Any};
 use shared::{Todo, CreateTodo};
 
 type TodoStore = Arc<Mutex<Vec<Todo>>>;
@@ -31,10 +32,13 @@ async fn create_todo(
 async fn main() {
     let store: TodoStore = Arc::new(Mutex::new(Vec::new()));
 
+    let cors = CorsLayer::new().allow_origin(Any);
+
     let app = Router::new()
         .route("/", get(|| async { "Todo API" }))
         .route("/todos", get(get_todos))
         .route("/todos", post(create_todo))
+        .layer(cors)
         .with_state(store);
 
     let listener = TcpListener::bind("127.0.0.1:3000").await.unwrap();
