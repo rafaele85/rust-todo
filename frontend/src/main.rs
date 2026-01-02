@@ -1,15 +1,12 @@
 use yew::prelude::*;
-use gloo_net::http::Request;
-use shared::{Todo, CreateTodo};
+use shared::Todo;
 
+mod api;
 mod styles;
-use styles::{container_style, title_style, input_container_style,
-             input_style, list_style, item_style};
+use styles::{container_style, title_style, input_container_style, input_style};
 
 mod components;
-mod api;
-
-use components::Button;
+use components::{Button, TodoList};
 
 #[function_component(App)]
 fn app() -> Html {
@@ -21,14 +18,12 @@ fn app() -> Html {
         let todos = todos.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                let fetched_todos = Request::get("http://127.0.0.1:3000/todos")
-                    .send()
-                    .await
-                    .unwrap()
-                    .json::<Vec<Todo>>()
-                    .await
-                    .unwrap();
-                todos.set(fetched_todos);
+                match api::fetch_todos().await {
+                    Ok(fetched_todos) => todos.set(fetched_todos),
+                    Err(e) => {
+                        web_sys::console::error_1(&format!("Failed to fetch todos: {:?}", e).into());
+                    }
+                }
             });
             || ()
         });
@@ -54,22 +49,17 @@ fn app() -> Html {
                 let input_value = input_value.clone();
 
                 wasm_bindgen_futures::spawn_local(async move {
-                    let new_todo = CreateTodo { title };
-
-                    let created_todo = Request::post("http://127.0.0.1:3000/todos")
-                        .json(&new_todo)
-                        .unwrap()
-                        .send()
-                        .await
-                        .unwrap()
-                        .json::<Todo>()
-                        .await
-                        .unwrap();
-
-                    let mut new_todos = (*todos).clone();
-                    new_todos.push(created_todo);
-                    todos.set(new_todos);
-                    input_value.set(String::new());
+                    match api::create_todo(title).await {
+                        Ok(created_todo) => {
+                            let mut new_todos = (*todos).clone();
+                            new_todos.push(created_todo);
+                            todos.set(new_todos);
+                            input_value.set(String::new());
+                        }
+                        Err(e) => {
+                            web_sys::console::error_1(&format!("Failed to create todo: {:?}", e).into());
+                        }
+                    }
                 });
             }
         })
@@ -88,15 +78,7 @@ fn app() -> Html {
                 />
                 <Button onclick={on_add}>{ "Add" }</Button>
             </div>
-            <ul class={list_style()}>
-                {
-                    todos.iter().map(|todo| {
-                        html! {
-                            <li class={item_style()}>{ &todo.title }</li>
-                        }
-                    }).collect::<Html>()
-                }
-            </ul>
+            <TodoList todos={(*todos).clone()} />
         </div>
     }
 }
