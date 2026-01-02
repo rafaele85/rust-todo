@@ -15,6 +15,8 @@ async fn create_todo(
     State(store): State<TodoStore>,
     Json(payload): Json<CreateTodo>,
 ) -> Json<Todo> {
+    println!("Received create request: {:?}", payload);
+
     let mut todos = store.lock().unwrap();
     let id = todos.len() as u32 + 1;
 
@@ -24,6 +26,8 @@ async fn create_todo(
         completed: false,
     };
 
+    println!("Created todo: {:?}", todo);
+
     todos.push(todo.clone());
     Json(todo)
 }
@@ -32,7 +36,7 @@ async fn create_todo(
 async fn main() {
     let store: TodoStore = Arc::new(Mutex::new(Vec::new()));
 
-    let cors = CorsLayer::new().allow_origin(Any);
+    let cors = CorsLayer::new().allow_origin(Any).allow_headers(Any);
 
     let app = Router::new()
         .route("/", get(|| async { "Todo API" }))

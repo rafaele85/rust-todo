@@ -7,7 +7,7 @@ pub struct Todo {
     pub completed: bool,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct CreateTodo {
     pub title: String,
 }

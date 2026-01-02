@@ -1,6 +1,6 @@
 use yew::prelude::*;
 use gloo_net::http::Request;
-use shared::Todo;
+use shared::{Todo, CreateTodo};
 
 mod styles;
 use styles::{container_style, title_style, input_container_style,
@@ -48,15 +48,27 @@ fn app() -> Html {
         Callback::from(move |_| {
             let title = (*input_value).trim().to_string();
             if !title.is_empty() {
-                let mut new_todos = (*todos).clone();
-                let new_id = new_todos.len() as u32 + 1;
-                new_todos.push(Todo {
-                    id: new_id,
-                    title,
-                    completed: false,
+                let todos = todos.clone();
+                let input_value = input_value.clone();
+
+                wasm_bindgen_futures::spawn_local(async move {
+                    let new_todo = CreateTodo { title };
+
+                    let created_todo = Request::post("http://127.0.0.1:3000/todos")
+                        .json(&new_todo)
+                        .unwrap()
+                        .send()
+                        .await
+                        .unwrap()
+                        .json::<Todo>()
+                        .await
+                        .unwrap();
+
+                    let mut new_todos = (*todos).clone();
+                    new_todos.push(created_todo);
+                    todos.set(new_todos);
+                    input_value.set(String::new());
                 });
-                todos.set(new_todos);
-                input_value.set(String::new());
             }
         })
     };
