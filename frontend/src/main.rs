@@ -14,6 +14,24 @@ fn app() -> Html {
     let todos = use_state(|| Vec::<Todo>::new());
     let input_value = use_state(|| String::new());
 
+    // Fetch todos on component mount
+    {
+        let todos = todos.clone();
+        use_effect_with((), move |_| {
+            wasm_bindgen_futures::spawn_local(async move {
+                let fetched_todos = Request::get("http://127.0.0.1:3000/todos")
+                    .send()
+                    .await
+                    .unwrap()
+                    .json::<Vec<Todo>>()
+                    .await
+                    .unwrap();
+                todos.set(fetched_todos);
+            });
+            || ()
+        });
+    }
+
     let on_input = {
         let input_value = input_value.clone();
         Callback::from(move |e: InputEvent| {
